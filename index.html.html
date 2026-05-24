@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghofrane Benhassen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   BASE RESET & VARIABLES
+══════════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink:    #0f0e0d;
+  --paper:  #f5f0e8;
+  --paper2: #ede8dc;
+  --cream:  #faf7f2;
+  --accent: #c8401a;
+  --accent2: #1a3c8f;
+  --steel:  #2a3340;
+  --muted:  #7a7265;
+  --line:   rgba(15,14,13,0.10);
+  --line2:  rgba(15,14,13,0.06);
+  --mono:   'JetBrains Mono', monospace;
+
+  --pad-x:  clamp(20px, 5vw, 64px);
+  --pad-section: clamp(48px, 7vw, 80px);
+  --radius: 2px;
+  --transition: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Paper texture ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ══════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  padding: 0 var(--pad-x);
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(250, 247, 242, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.3s var(--transition);
+}
+
+nav.scrolled {
+  box-shadow: 0 1px 24px rgba(15,14,13,0.07);
+}
+
+.nav-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  position: relative;
+  padding-bottom: 2px;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 100%;
+  height: 1px;
+  background: var(--accent);
+  transition: right 0.35s var(--transition);
+}
+
+.nav-links a:hover { color: var(--ink); }
+.nav-links a:hover::after { right: 0; }
+
+/* Hamburger — mobile only */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 6px;
+  background: none;
+  border: none;
+  z-index: 201;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform 0.3s var(--transition), opacity 0.3s;
+  transform-origin: center;
+}
+
+.nav-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Mobile drawer */
+.nav-drawer {
+  display: none;
+  position: fixed;
+  top: 60px; left: 0; right: 0;
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
+  z-index: 199;
+  padding: 0;
+  transform: translateY(-8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s var(--transition), opacity 0.3s var(--transition);
+}
+
+.nav-drawer.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.nav-drawer ul {
+  list-style: none;
+  padding: 8px 0;
+}
+
+.nav-drawer a {
+  display: block;
+  padding: 14px var(--pad-x);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line2);
+  transition: color 0.2s, padding-left 0.2s;
+}
+
+.nav-drawer a:hover { color: var(--accent); padding-left: calc(var(--pad-x) + 8px); }
+.nav-drawer li:last-child a { border-bottom: none; }
+
+/* ══════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════ */
+#hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  padding: 0 var(--pad-x) clamp(48px, 8vw, 80px);
+  padding-top: 60px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Decorative diagonal stripe */
+#hero::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(135deg, transparent 49.8%, var(--paper2) 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-left {
+  padding-top: clamp(80px, 10vw, 140px);
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-eyebrow span {
+  display: inline-block;
+  width: 32px;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(54px, 8.5vw, 110px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 36px;
+}
+
+h1 em {
+  font-style: italic;
+  color: var(--accent);
+  display: block;
+}
+
+.hero-desc {
+  font-size: clamp(14px, 1.5vw, 16px);
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 400px;
+  margin-bottom: 48px;
+}
+
+.hero-links {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.link-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 28px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  transition: background 0.25s var(--transition), color 0.25s, transform 0.2s;
+}
+
+.link-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.link-primary:active { transform: translateY(0); }
+
+.link-ghost {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.link-ghost:hover { color: var(--ink); border-color: var(--ink); }
+
+/* Hero right */
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-top: clamp(80px, 10vw, 140px);
+  position: relative;
+  z-index: 1;
+}
+
+.hero-year {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(120px, 16vw, 220px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--paper2);
+  letter-spacing: -0.05em;
+  user-select: none;
+  margin-right: -0.02em;
+  transition: color 0.3s;
+}
+
+.hero-year:hover { color: rgba(200,64,26,0.12); }
+
+.hero-stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  width: 100%;
+  margin-top: -8px;
+}
+
+.hero-stat {
+  padding: 18px 8px;
+  border-right: 1px solid var(--line);
+  text-align: center;
+  transition: background 0.2s;
+}
+
+.hero-stat:last-child { border-right: none; }
+.hero-stat:hover { background: var(--paper2); }
+
+.hero-stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+  line-height: 1;
+}
+
+.hero-stat-l {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  margin-top: 5px;
+}
+
+/* ══════════════════════════════════════════════
+   SECTION SHARED
+══════════════════════════════════════════════ */
+section { position: relative; }
+
+.container { padding: 0 var(--pad-x); }
+
+.section-header {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: baseline;
+  gap: 20px;
+  padding: var(--pad-section) var(--pad-x) clamp(36px, 5vw, 60px);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  padding-top: 6px;
+}
+
+.section-h {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 5vw, 60px);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+}
+
+.section-h em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* ══════════════════════════════════════════════
+   CLOUD PROJECT
+══════════════════════════════════════════════ */
+#cloud { background: var(--cream); }
+
+.cloud-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.cloud-intro-text {
+  padding: clamp(32px, 5vw, 60px) var(--pad-x);
+  border-right: 1px solid var(--line);
+}
+
+.cloud-intro-text p {
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.cloud-intro-text p + p { margin-top: 16px; }
+
+.cloud-goal {
+  padding: clamp(32px, 5vw, 60px) var(--pad-x);
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+}
+
+.cloud-goal::before {
+  content: '"';
+  position: absolute;
+  top: -20px; left: calc(var(--pad-x) - 8px);
+  font-family: 'Playfair Display', serif;
+  font-size: 160px;
+  font-weight: 900;
+  color: var(--paper2);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.goal-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.goal-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--steel);
+  position: relative;
+  z-index: 1;
+}
+
+/* Architecture */
+.arch-block {
+  padding: clamp(32px, 5vw, 64px) var(--pad-x);
+  border-bottom: 1px solid var(--line);
+}
+
+.arch-block-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arch-block-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.layers {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.2s var(--transition);
+}
+
+.layer:last-child { border-bottom: none; }
+.layer:hover { background: var(--paper); }
+
+.layer-label {
+  padding: 20px 24px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(15,14,13,0.02);
+}
+
+.layer-num {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.layer-name {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.layer-name.l1 { color: #c05a00; }
+.layer-name.l2 { color: var(--accent2); }
+.layer-name.l3 { color: #2d6e3e; }
+.layer-name.l4 { color: var(--steel); }
+
+.layer-items {
+  padding: 16px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.pill {
+  padding: 3px 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--steel);
+  border-radius: var(--radius);
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+  cursor: default;
+}
+
+.pill:hover {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+/* Hardware */
+.hardware-block {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.hw-col {
+  padding: clamp(24px, 3vw, 40px) clamp(20px, 2.5vw, 32px);
+  border-right: 1px solid var(--line);
+  transition: background 0.2s;
+}
+
+.hw-col:last-child { border-right: none; }
+.hw-col:hover { background: var(--paper); }
+
+.hw-type {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.hw-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.hw-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line2);
+  font-size: 11px;
+  gap: 8px;
+}
+
+.hw-row:last-child { border-bottom: none; }
+.hw-key { color: var(--muted); flex-shrink: 0; }
+.hw-val { font-family: var(--mono); font-size: 10px; color: var(--ink); font-weight: 500; text-align: right; }
+
+/* K8S */
+.k8s-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.k8s-pane {
+  padding: clamp(32px, 5vw, 60px) var(--pad-x);
+  border-right: 1px solid var(--line);
+}
+
+.k8s-pane:last-child { border-right: none; }
+
+.k8s-pane-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+
+.cluster-table { width: 100%; border-collapse: collapse; }
+
+.cluster-table th {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.cluster-table td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line2);
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.cluster-table tr:last-child td { border-bottom: none; }
+.cluster-table td:first-child { font-family: var(--mono); font-size: 10px; }
+.cluster-table td:nth-child(2) { color: var(--muted); font-family: var(--mono); font-size: 9px; }
+
+.role-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius);
+}
+
+.role-cp { background: rgba(26,60,143,0.08); color: var(--accent2); border: 1px solid rgba(26,60,143,0.15); }
+.role-w  { background: rgba(15,14,13,0.05); color: var(--steel); border: 1px solid var(--line); }
+
+.status-ok   { color: #2d6e3e; font-family: var(--mono); font-size: 9px; }
+.status-warn { color: var(--accent); font-family: var(--mono); font-size: 9px; }
+
+.ns-list { display: flex; flex-direction: column; }
+
+.ns-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line2);
+  gap: 12px;
+  transition: padding-left 0.2s;
+}
+
+.ns-item:last-child { border-bottom: none; }
+.ns-item:hover { padding-left: 6px; }
+
+.ns-name { font-family: var(--mono); font-size: 11px; color: var(--ink); }
+.ns-desc  { font-size: 11px; color: var(--muted); text-align: right; }
+
+/* Stack grid */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.stack-item {
+  padding: clamp(24px, 3vw, 36px) 16px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  cursor: default;
+  transition: background 0.2s var(--transition);
+}
+
+.stack-item:nth-child(6n) { border-right: none; }
+.stack-item:hover { background: var(--ink); }
+.stack-item:hover .stack-name,
+.stack-item:hover .stack-role { color: var(--cream); }
+
+.stack-emoji { font-size: 26px; display: block; margin-bottom: 10px; }
+.stack-name  { font-size: 12px; font-weight: 600; color: var(--ink); display: block; margin-bottom: 3px; transition: color 0.2s; }
+.stack-role  { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+
+/* ══════════════════════════════════════════════
+   CODEARENA
+══════════════════════════════════════════════ */
+#codearena { background: var(--ink); color: var(--cream); }
+
+#codearena .section-header { border-bottom-color: rgba(245,240,232,0.08); }
+#codearena .section-num { color: rgba(245,240,232,0.25); }
+#codearena .section-h { color: var(--cream); }
+#codearena .section-h em { color: #e8925a; }
+
+.ca-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  border-bottom: 1px solid rgba(245,240,232,0.08);
+}
+
+.ca-intro-text {
+  padding: clamp(32px, 5vw, 60px) var(--pad-x);
+  border-right: 1px solid rgba(245,240,232,0.08);
+}
+
+.ca-intro-text p {
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.85;
+  color: rgba(245,240,232,0.55);
+  max-width: 520px;
+}
+
+.ca-metrics {
+  padding: clamp(32px, 5vw, 60px) clamp(24px, 4vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.ca-metric-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4.5vw, 48px);
+  font-weight: 900;
+  color: var(--cream);
+  line-height: 1;
+}
+
+.ca-metric-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(245,240,232,0.35);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.features-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid rgba(245,240,232,0.08);
+}
+
+.feat {
+  padding: clamp(28px, 4vw, 44px) clamp(24px, 4vw, 48px);
+  border-right: 1px solid rgba(245,240,232,0.08);
+  transition: background 0.25s;
+}
+
+.feat:nth-child(3n) { border-right: none; }
+.feat:nth-child(n+4) { border-top: 1px solid rgba(245,240,232,0.08); }
+.feat:hover { background: rgba(245,240,232,0.03); }
+
+.feat-num {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: #e8925a;
+  letter-spacing: 0.08em;
+  margin-bottom: 18px;
+}
+
+.feat-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(16px, 1.8vw, 19px);
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.feat-desc {
+  font-size: 12px;
+  color: rgba(245,240,232,0.45);
+  line-height: 1.75;
+  font-weight: 300;
+}
+
+.ca-stack {
+  padding: clamp(24px, 3vw, 40px) var(--pad-x);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(245,240,232,0.08);
+  align-items: center;
+}
+
+.ca-stack-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(245,240,232,0.25);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.dark-pill {
+  padding: 4px 11px;
+  border: 1px solid rgba(245,240,232,0.12);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(245,240,232,0.6);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, color 0.2s;
+  cursor: default;
+}
+
+.dark-pill:hover { border-color: rgba(245,240,232,0.5); color: var(--cream); }
+
+/* ══════════════════════════════════════════════
+   DEVOPS
+══════════════════════════════════════════════ */
+#devops { background: var(--paper); }
+
+.pipeline-row {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pipeline-row::-webkit-scrollbar { display: none; }
+
+.pipe-step {
+  flex: 1;
+  min-width: 130px;
+  padding: clamp(28px, 4vw, 44px) clamp(16px, 2vw, 24px);
+  border-right: 1px solid var(--line);
+  position: relative;
+  transition: background 0.2s var(--transition);
+}
+
+.pipe-step:last-child { border-right: none; }
+.pipe-step:hover { background: var(--ink); }
+.pipe-step:hover .pipe-step-n,
+.pipe-step:hover .pipe-step-tool { color: rgba(245,240,232,0.4); }
+.pipe-step:hover .pipe-step-name { color: var(--cream); }
+
+.pipe-arrow {
+  position: absolute;
+  right: -11px; top: 50%;
+  transform: translateY(-50%);
+  width: 22px; height: 22px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--muted);
+  z-index: 2;
+}
+
+.pipe-step:last-child .pipe-arrow { display: none; }
+
+.pipe-icon { font-size: 22px; margin-bottom: 14px; }
+.pipe-step-n    { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; transition: color 0.2s; }
+.pipe-step-name { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 5px; transition: color 0.2s; }
+.pipe-step-tool { font-family: var(--mono); font-size: 9px; color: var(--muted); transition: color 0.2s; }
+
+/* Terminal */
+.terminal-block {
+  padding: clamp(28px, 4vw, 48px) var(--pad-x);
+  background: #0d0c0b;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  overflow-x: auto;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.t-dot { width: 10px; height: 10px; border-radius: 50%; }
+.t-dot.r { background: #ff5f57; }
+.t-dot.y { background: #ffbd2e; }
+.t-dot.g { background: #28c840; }
+.t-file { font-family: var(--mono); font-size: 10px; color: #444; margin-left: 10px; }
+
+pre {
+  font-family: var(--mono);
+  font-size: clamp(10px, 1.2vw, 12px);
+  line-height: 1.9;
+  color: #b8b0a4;
+  white-space: pre;
+  min-width: 0;
+}
+
+.t-prompt  { color: #6d9e8b; }
+.t-cmd     { color: #c8c0b4; }
+.t-ok      { color: #6db87a; }
+.t-comment { color: #404040; }
+.t-warn    { color: #e8925a; }
+
+/* Monitoring */
+.monitoring-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.mon-card {
+  padding: clamp(28px, 3.5vw, 44px) clamp(20px, 3vw, 36px);
+  border-right: 1px solid var(--line);
+  transition: background 0.2s;
+}
+
+.mon-card:last-child { border-right: none; }
+.mon-card:hover { background: var(--paper2); }
+
+.mon-icon { font-size: 26px; margin-bottom: 16px; }
+.mon-name { font-family: 'Playfair Display', serif; font-size: clamp(16px, 1.8vw, 19px); font-weight: 700; margin-bottom: 8px; }
+.mon-desc { font-size: 11px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+
+/* AWS */
+.aws-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.aws-card {
+  padding: clamp(32px, 5vw, 60px) var(--pad-x);
+  border-right: 1px solid var(--line);
+  transition: background 0.2s;
+}
+
+.aws-card:last-child { border-right: none; }
+.aws-card:hover { background: var(--paper2); }
+
+.aws-service {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.aws-title { font-family: 'Playfair Display', serif; font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; margin-bottom: 14px; }
+.aws-desc  { font-size: 13px; color: var(--muted); line-height: 1.8; margin-bottom: 24px; font-weight: 300; }
+
+.aws-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line2);
+  font-size: 11px;
+  gap: 8px;
+}
+
+.aws-row:last-child { border-bottom: none; }
+.aws-k { color: var(--muted); }
+.aws-v { font-family: var(--mono); font-size: 10px; color: var(--ink); font-weight: 500; }
+
+/* ══════════════════════════════════════════════
+   OTHER PROJECTS
+══════════════════════════════════════════════ */
+#projects { background: var(--paper2); }
+
+.proj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.proj-card {
+  padding: clamp(32px, 4vw, 52px) clamp(24px, 4vw, 48px);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.25s var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.proj-card:nth-child(3n) { border-right: none; }
+.proj-card:hover { background: var(--cream); }
+
+/* Accent line on hover */
+.proj-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s var(--transition);
+}
+
+.proj-card:hover::before { transform: scaleY(1); }
+
+/* Index corner */
+.proj-idx {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+  opacity: 0.6;
+}
+
+.proj-type {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.proj-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.15;
+}
+
+.proj-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 24px;
+  font-weight: 300;
+}
+
+.proj-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.proj-pill {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  border-radius: var(--radius);
+  background: rgba(15,14,13,0.03);
+}
+
+/* ══════════════════════════════════════════════
+   ABOUT
+══════════════════════════════════════════════ */
+#about { background: var(--cream); border-top: 1px solid var(--line); }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid var(--line);
+}
+
+.about-col {
+  padding: clamp(32px, 5vw, 60px) clamp(24px, 4vw, 48px);
+  border-right: 1px solid var(--line);
+}
+
+.about-col:last-child { border-right: none; }
+
+.about-col-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.8;
+}
+
+.about-col-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.exp-entry { margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--line2); }
+.exp-entry:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+.exp-period { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 5px; }
+.exp-role   { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.exp-where  { font-size: 11px; color: var(--accent); margin-bottom: 7px; }
+.exp-body   { font-size: 11px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+.skill-group { margin-bottom: 24px; }
+.skill-group:last-child { margin-bottom: 0; }
+
+.skill-group-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 9px;
+  opacity: 0.7;
+}
+
+.skill-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.skill-tag {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--steel);
+  background: var(--paper);
+  border-radius: var(--radius);
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+  cursor: default;
+}
+
+.skill-tag:hover {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.contact-list { display: flex; flex-direction: column; }
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line2);
+  text-decoration: none;
+  color: var(--ink);
+  transition: color 0.2s, padding-left 0.2s;
+}
+
+.contact-item:last-child { border-bottom: none; }
+.contact-item:hover { color: var(--accent); padding-left: 6px; }
+
+.contact-item-icon { font-size: 14px; width: 22px; text-align: center; flex-shrink: 0; }
+.contact-item-label { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+.contact-item-val   { font-size: 12px; font-weight: 400; word-break: break-all; }
+
+/* ══════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════ */
+footer {
+  padding: 28px var(--pad-x);
+  border-top: 1px solid rgba(245,240,232,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-l { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--cream); }
+.footer-r { font-family: var(--mono); font-size: 9px; color: rgba(245,240,232,0.25); letter-spacing: 0.1em; }
+
+/* ══════════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════════ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.75s var(--transition), transform 0.75s var(--transition);
+}
+
+.fade-in.in { opacity: 1; transform: none; }
+
+/* ══════════════════════════════════════════════
+   LANGUAGE ROW OVERRIDES
+══════════════════════════════════════════════ */
+#about [style*="border-bottom:1px solid"] {
+  border-bottom-color: rgba(15,14,13,0.07) !important;
+  color: var(--ink) !important;
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE — TABLET
+══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .cloud-intro-grid,
+  .k8s-block,
+  .aws-grid { grid-template-columns: 1fr; }
+
+  .cloud-intro-text { border-right: none; border-bottom: 1px solid var(--line); }
+  .k8s-pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .k8s-pane:last-child { border-bottom: none; }
+  .aws-card { border-right: none; border-bottom: 1px solid var(--line); }
+  .aws-card:last-child { border-bottom: none; }
+
+  .hardware-block { grid-template-columns: 1fr 1fr; }
+  .hw-col:nth-child(2n) { border-right: none; }
+  .hw-col:nth-child(3) { border-top: 1px solid var(--line); }
+  .hw-col:nth-child(4) { border-top: 1px solid var(--line); }
+
+  .stack-grid { grid-template-columns: repeat(4, 1fr); }
+  .stack-item:nth-child(6n) { border-right: 1px solid var(--line); }
+  .stack-item:nth-child(4n) { border-right: none; }
+
+  .features-list { grid-template-columns: 1fr 1fr; }
+  .feat:nth-child(3n) { border-right: 1px solid rgba(245,240,232,0.08); }
+  .feat:nth-child(2n) { border-right: none; }
+
+  .proj-grid { grid-template-columns: 1fr 1fr; }
+  .proj-card:nth-child(3n) { border-right: 1px solid var(--line); }
+  .proj-card:nth-child(2n) { border-right: none; }
+
+  .monitoring-grid { grid-template-columns: 1fr 1fr; }
+  .mon-card:nth-child(2n) { border-right: none; }
+  .mon-card:nth-child(3),
+  .mon-card:nth-child(4) { border-top: 1px solid var(--line); }
+
+  .ca-intro-grid { grid-template-columns: 1fr; }
+  .ca-intro-text { border-right: none; border-bottom: 1px solid rgba(245,240,232,0.08); }
+
+  .about-grid { grid-template-columns: 1fr 1fr; }
+  .about-col:nth-child(2) { border-right: none; }
+  .about-col:nth-child(3) { border-top: 1px solid var(--line); border-right: none; grid-column: 1 / -1; }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE — MOBILE
+══════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  /* Nav */
+  .nav-links { display: none; }
+  .nav-toggle { display: flex; }
+  .nav-drawer { display: block; }
+
+  /* Hero */
+  #hero {
+    grid-template-columns: 1fr;
+    min-height: 100svh;
+    padding-bottom: 48px;
+  }
+
+  #hero::after { display: none; }
+
+  .hero-left { padding-top: 96px; }
+  .hero-right { display: none; }
+
+  h1 { font-size: clamp(48px, 14vw, 72px); line-height: 0.88; }
+  h1 em { display: inline; }
+
+  /* Section headers */
+  .section-header {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .section-num { display: none; }
+
+  /* Layers — stack on mobile */
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .layer-label {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 16px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .layer-items { padding: 12px 16px; }
+
+  /* Hardware */
+  .hardware-block { grid-template-columns: 1fr 1fr; }
+  .hw-col { padding: 20px 16px; }
+
+  /* K8s table — hide IP column */
+  .cluster-table td:nth-child(2),
+  .cluster-table th:nth-child(2) { display: none; }
+
+  /* Stack grid */
+  .stack-grid { grid-template-columns: repeat(3, 1fr); }
+  .stack-item:nth-child(4n) { border-right: 1px solid var(--line); }
+  .stack-item:nth-child(3n) { border-right: none; }
+
+  /* Features */
+  .features-list { grid-template-columns: 1fr; }
+  .feat { border-right: none !important; }
+
+  /* Projects */
+  .proj-grid { grid-template-columns: 1fr; }
+  .proj-card,
+  .proj-card:nth-child(3n),
+  .proj-card:nth-child(2n) { border-right: none; }
+
+  /* Monitoring */
+  .monitoring-grid { grid-template-columns: 1fr 1fr; }
+
+  /* About */
+  .about-grid { grid-template-columns: 1fr; }
+  .about-col,
+  .about-col:nth-child(2),
+  .about-col:nth-child(3) {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    grid-column: auto;
+  }
+
+  .about-col:last-child { border-bottom: none; }
+
+  /* Pipeline scroll */
+  .pipeline-row { gap: 0; }
+
+  /* Terminal */
+  pre { font-size: 10px; }
+}
+
+@media (max-width: 400px) {
+  h1 { font-size: 44px; }
+  .hardware-block { grid-template-columns: 1fr; }
+  .hw-col { border-right: none; }
+  .stack-grid { grid-template-columns: repeat(2, 1fr); }
+  .stack-item:nth-child(3n) { border-right: 1px solid var(--line); }
+  .stack-item:nth-child(2n) { border-right: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-name" href="#">Ghofrane Benhassen</a>
+  <ul class="nav-links">
+    <li><a href="#cloud">Infrastructure</a></li>
+    <li><a href="#codearena">CodeArena</a></li>
+    <li><a href="#devops">DevOps</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <span></span>
+      Engineering Student · ESPRIT Tunis · Cloud Computing
+    </div>
+    <h1>Ghofrane<br><em>Benhassen</em></h1>
+    <p class="hero-desc">I build cloud infrastructure from bare metal to production — OpenStack private clouds, Kubernetes clusters, containerized full-stack applications, and the DevOps pipelines that tie it all together.</p>
+    <div class="hero-links">
+      <a href="#cloud" class="link-primary">See the work</a>
+      <a href="#about" class="link-ghost">Download CV</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-year">26</div>
+    <div class="hero-stat-row">
+      <div class="hero-stat">
+        <span class="hero-stat-n">5</span>
+        <span class="hero-stat-l">Node cluster</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-n">8+</span>
+        <span class="hero-stat-l">Technologies</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-n">141</span>
+        <span class="hero-stat-l">CI/CD tests</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-n">98ms</span>
+        <span class="hero-stat-l">Avg latency</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CLOUD PROJECT ═══ -->
+<section id="cloud">
+  <div class="section-header fade-in">
+    <span class="section-num">01</span>
+    <h2 class="section-h">Private Cloud<br><em>Infrastructure</em></h2>
+  </div>
+
+  <div class="cloud-intro-grid fade-in">
+    <div class="cloud-intro-text">
+      <p>Built a fully open-source private cloud from physical hardware — scalable, automated, monitored, and secured. The project covers the complete stack: bare-metal nodes running OpenStack IaaS, Kubernetes orchestration on top, Docker containers, Ansible configuration management, and a full Prometheus/Grafana observability layer.</p>
+      <p style="margin-top:16px;">The goal was to address the limitations of traditional infrastructure — lack of flexibility, no automation, no multi-tenancy, and no modern workload support — and replace it with an intelligent, resilient, self-healing platform.</p>
+    </div>
+    <div class="cloud-goal">
+      <div class="goal-label">Main objective</div>
+      <p class="goal-text">"A fully open-source private cloud that is scalable, automated, monitored, and secure — delivered using OpenStack, Docker, Kubernetes, and Ansible."</p>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE LAYERS -->
+  <div class="arch-block fade-in">
+    <div class="arch-block-title">Global Architecture — 4-layer stack</div>
+    <div class="layers">
+      <div class="layer">
+        <div class="layer-label">
+          <span class="layer-num">Layer 01</span>
+          <span class="layer-name l1">Monitoring & Operations</span>
+        </div>
+        <div class="layer-items">
+          <span class="pill">Grafana</span>
+          <span class="pill">Prometheus</span>
+          <span class="pill">AlertManager</span>
+          <span class="pill">Loki</span>
+          <span class="pill">Promtail</span>
+          <span class="pill">Node Exporter</span>
+          <span class="pill">kube-state-metrics</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-label">
+          <span class="layer-num">Layer 02</span>
+          <span class="layer-name l2">Deployment & Orchestration</span>
+        </div>
+        <div class="layer-items">
+          <span class="pill">Ansible</span>
+          <span class="pill">Kubernetes v1.32</span>
+          <span class="pill">Calico CNI</span>
+          <span class="pill">ETCD (HA)</span>
+          <span class="pill">kube-apiserver</span>
+          <span class="pill">kube-scheduler</span>
+          <span class="pill">kube-controller-manager</span>
+          <span class="pill">Docker Runtime</span>
+          <span class="pill">Heat (IaC)</span>
+          <span class="pill">GitHub Actions</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-label">
+          <span class="layer-num">Layer 03</span>
+          <span class="layer-name l3">IaaS — OpenStack</span>
+        </div>
+        <div class="layer-items">
+          <span class="pill">Keystone (IAM)</span>
+          <span class="pill">Glance (Images)</span>
+          <span class="pill">Nova (Compute)</span>
+          <span class="pill">Neutron (Network)</span>
+          <span class="pill">Cinder (Block Storage)</span>
+          <span class="pill">Swift (Object Storage)</span>
+          <span class="pill">Horizon</span>
+          <span class="pill">KVM Hypervisor</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-label">
+          <span class="layer-num">Layer 04</span>
+          <span class="layer-name l4">Physical Hardware</span>
+        </div>
+        <div class="layer-items">
+          <span class="pill">Controller Node</span>
+          <span class="pill">4× Compute Nodes</span>
+          <span class="pill">Object Storage Node</span>
+          <span class="pill">Block Storage Node</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARDWARE -->
+  <div class="hardware-block fade-in">
+    <div class="hw-col">
+      <div class="hw-type">Controller</div>
+      <div class="hw-name">Controller Node</div>
+      <div class="hw-row"><span class="hw-key">CPU</span><span class="hw-val">6 cores</span></div>
+      <div class="hw-row"><span class="hw-key">RAM</span><span class="hw-val">24 GB</span></div>
+      <div class="hw-row"><span class="hw-key">Storage</span><span class="hw-val">+100 GB</span></div>
+      <div class="hw-row"><span class="hw-key">NIC</span><span class="hw-val">2</span></div>
+    </div>
+    <div class="hw-col">
+      <div class="hw-type">Compute</div>
+      <div class="hw-name">Compute Nodes ×4</div>
+      <div class="hw-row"><span class="hw-key">CPU</span><span class="hw-val">4–10 cores</span></div>
+      <div class="hw-row"><span class="hw-key">RAM</span><span class="hw-val">16–24 GB</span></div>
+      <div class="hw-row"><span class="hw-key">Storage</span><span class="hw-val">+100–600 GB</span></div>
+      <div class="hw-row"><span class="hw-key">NIC</span><span class="hw-val">2</span></div>
+    </div>
+    <div class="hw-col">
+      <div class="hw-type">Storage</div>
+      <div class="hw-name">Object Storage</div>
+      <div class="hw-row"><span class="hw-key">CPU</span><span class="hw-val">4 cores</span></div>
+      <div class="hw-row"><span class="hw-key">RAM</span><span class="hw-val">8 GB</span></div>
+      <div class="hw-row"><span class="hw-key">Storage</span><span class="hw-val">+300 GB</span></div>
+      <div class="hw-row"><span class="hw-key">NIC</span><span class="hw-val">2</span></div>
+    </div>
+    <div class="hw-col">
+      <div class="hw-type">Storage</div>
+      <div class="hw-name">Block Storage</div>
+      <div class="hw-row"><span class="hw-key">CPU</span><span class="hw-val">4 cores</span></div>
+      <div class="hw-row"><span class="hw-key">RAM</span><span class="hw-val">8 GB</span></div>
+      <div class="hw-row"><span class="hw-key">Storage</span><span class="hw-val">+400 GB</span></div>
+      <div class="hw-row"><span class="hw-key">NIC</span><span class="hw-val">2</span></div>
+    </div>
+  </div>
+
+  <!-- K8S -->
+  <div class="k8s-block fade-in">
+    <div class="k8s-pane">
+      <div class="k8s-pane-title">5-Node HA Kubernetes Cluster</div>
+      <table class="cluster-table">
+        <thead>
+          <tr><th>Node</th><th>IP</th><th>Role</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>master1</td><td>192.168.0.209</td><td><span class="role-tag role-cp">Control Plane</span></td><td class="status-ok">Ready</td></tr>
+          <tr><td>master2</td><td>192.168.0.211</td><td><span class="role-tag role-cp">Control Plane</span></td><td class="status-ok">Ready</td></tr>
+          <tr><td>worker1</td><td>192.168.0.250</td><td><span class="role-tag role-w">Worker</span></td><td class="status-ok">Ready</td></tr>
+          <tr><td>worker2</td><td>192.168.0.205</td><td><span class="role-tag role-w">Worker</span></td><td class="status-ok">Ready</td></tr>
+          <tr><td>worker3</td><td>192.168.0.233</td><td><span class="role-tag role-w">Worker</span></td><td class="status-warn">Cordoned</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="k8s-pane">
+      <div class="k8s-pane-title">Namespaces & Isolation</div>
+      <div class="ns-list">
+        <div class="ns-item"><span class="ns-name">codearena</span><span class="ns-desc">All application workloads</span></div>
+        <div class="ns-item"><span class="ns-name">monitoring</span><span class="ns-desc">Prometheus, Grafana, Loki</span></div>
+        <div class="ns-item"><span class="ns-name">ingress-nginx</span><span class="ns-desc">NGINX Ingress Controller</span></div>
+        <div class="ns-item"><span class="ns-name">kube-system</span><span class="ns-desc">CoreDNS, Calico, kube-proxy</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <div class="stack-grid fade-in">
+    <div class="stack-item"><span class="stack-emoji">☁️</span><span class="stack-name">OpenStack</span><span class="stack-role">IaaS</span></div>
+    <div class="stack-item"><span class="stack-emoji">⚓</span><span class="stack-name">Kubernetes</span><span class="stack-role">Orchestration</span></div>
+    <div class="stack-item"><span class="stack-emoji">🐳</span><span class="stack-name">Docker</span><span class="stack-role">Containers</span></div>
+    <div class="stack-item"><span class="stack-emoji">🔧</span><span class="stack-name">Ansible</span><span class="stack-role">Config Mgmt</span></div>
+    <div class="stack-item"><span class="stack-emoji">🔥</span><span class="stack-name">Heat</span><span class="stack-role">IaC</span></div>
+    <div class="stack-item"><span class="stack-emoji">🔍</span><span class="stack-name">SonarQube</span><span class="stack-role">Code Quality</span></div>
+    <div class="stack-item"><span class="stack-emoji">📊</span><span class="stack-name">Grafana</span><span class="stack-role">Dashboards</span></div>
+    <div class="stack-item"><span class="stack-emoji">🔴</span><span class="stack-name">Prometheus</span><span class="stack-role">Metrics</span></div>
+    <div class="stack-item"><span class="stack-emoji">📝</span><span class="stack-name">Loki</span><span class="stack-role">Logging</span></div>
+    <div class="stack-item"><span class="stack-emoji">🐧</span><span class="stack-name">KVM</span><span class="stack-role">Hypervisor</span></div>
+    <div class="stack-item"><span class="stack-emoji">🌐</span><span class="stack-name">Calico</span><span class="stack-role">CNI</span></div>
+    <div class="stack-item"><span class="stack-emoji">🛡️</span><span class="stack-name">RBAC</span><span class="stack-role">Security</span></div>
+  </div>
+</section>
+
+<!-- ═══ CODEARENA ═══ -->
+<section id="codearena">
+  <div class="section-header fade-in">
+    <span class="section-num">02</span>
+    <h2 class="section-h">CodeArena<br><em>Platform</em></h2>
+  </div>
+
+  <div class="ca-intro-grid fade-in">
+    <div class="ca-intro-text">
+      <p>CodeArena is a competitive programming platform deployed on the private cloud infrastructure. Developers compete in real-time algorithmic battles, level up through ELO-based ranking, complete story-driven DevOps missions, and connect in community hubs — all backed by a Spring Boot API, Angular frontend, and AI microservices running on AWS.</p>
+    </div>
+    <div class="ca-metrics">
+      <div>
+        <div class="ca-metric-num">2,400</div>
+        <div class="ca-metric-label">Active Duelists</div>
+      </div>
+      <div>
+        <div class="ca-metric-num">150+</div>
+        <div class="ca-metric-label">Challenges</div>
+      </div>
+      <div>
+        <div class="ca-metric-num">98 ms</div>
+        <div class="ca-metric-label">Average Latency</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-list fade-in">
+    <div class="feat">
+      <div class="feat-num">01</div>
+      <div class="feat-title">Real-Time Battles</div>
+      <div class="feat-desc">Live 1v1 duels via WebSocket/STOMP. ELO-based matchmaking, Bronze to Shodan ranking, live scoring during competitions.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">02</div>
+      <div class="feat-title">AI Code Analysis</div>
+      <div class="feat-desc">AWS Lambda runs a LightGBM ranker to score submissions. EC2-hosted CodeBERT classifier identifies code complexity and language patterns.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">03</div>
+      <div class="feat-title">Code Execution Engine</div>
+      <div class="feat-desc">Self-hosted Piston API in Kubernetes sandboxes user code. Supports Python, Java, JavaScript, Go, C/C++, Rust, TypeScript, and more.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">04</div>
+      <div class="feat-title">Terminal Quest</div>
+      <div class="feat-desc">Narrative-driven DevOps missions where users learn real Linux and cloud commands through an immersive storyline.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">05</div>
+      <div class="feat-title">Gear Shop + Eco Tracking</div>
+      <div class="feat-desc">Spend Arena Coins on developer merch. Each order is tracked against SDG12 sustainability metrics with CO₂ impact scoring.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-num">06</div>
+      <div class="feat-title">Arena Talk Communities</div>
+      <div class="feat-desc">Discord-style community hubs with text channels, AI-generated conversation summaries, smart reply suggestions, and semantic search.</div>
+    </div>
+  </div>
+
+  <div class="ca-stack fade-in">
+    <span class="ca-stack-label">Stack</span>
+    <span class="dark-pill">Spring Boot 3.3</span>
+    <span class="dark-pill">Java 17</span>
+    <span class="dark-pill">Angular 18</span>
+    <span class="dark-pill">MySQL 8</span>
+    <span class="dark-pill">WebSocket / STOMP</span>
+    <span class="dark-pill">Auth0</span>
+    <span class="dark-pill">Piston API</span>
+    <span class="dark-pill">AWS Lambda</span>
+    <span class="dark-pill">AWS EC2</span>
+    <span class="dark-pill">LightGBM</span>
+    <span class="dark-pill">CodeBERT</span>
+    <span class="dark-pill">Docker Hub</span>
+  </div>
+</section>
+
+<!-- ═══ DEVOPS ═══ -->
+<section id="devops">
+  <div class="section-header fade-in">
+    <span class="section-num">03</span>
+    <h2 class="section-h">DevOps &<br><em>Deployment</em></h2>
+  </div>
+
+  <div class="pipeline-row fade-in">
+    <div class="pipe-step">
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-icon">📝</div>
+      <div class="pipe-step-n">Step 01</div>
+      <div class="pipe-step-name">Code Push</div>
+      <div class="pipe-step-tool">GitHub · final-merge</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-icon">🧪</div>
+      <div class="pipe-step-n">Step 02</div>
+      <div class="pipe-step-name">Run Tests</div>
+      <div class="pipe-step-tool">GitHub Actions · 141 tests</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-icon">🔍</div>
+      <div class="pipe-step-n">Step 03</div>
+      <div class="pipe-step-name">Code Quality</div>
+      <div class="pipe-step-tool">SonarQube analysis</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-icon">🐳</div>
+      <div class="pipe-step-n">Step 04</div>
+      <div class="pipe-step-name">Build Images</div>
+      <div class="pipe-step-tool">Docker · Multi-Stage</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-icon">📦</div>
+      <div class="pipe-step-n">Step 05</div>
+      <div class="pipe-step-name">Push Registry</div>
+      <div class="pipe-step-tool">Docker Hub</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-icon">⚓</div>
+      <div class="pipe-step-n">Step 06</div>
+      <div class="pipe-step-name">Deploy</div>
+      <div class="pipe-step-tool">K8s Rolling Update</div>
+    </div>
+  </div>
+
+  <div class="terminal-block fade-in">
+    <div class="terminal-header">
+      <div class="t-dot r"></div>
+      <div class="t-dot y"></div>
+      <div class="t-dot g"></div>
+      <span class="t-file">kubectl · codearena namespace</span>
+    </div>
+    <pre><span class="t-prompt">$</span> <span class="t-cmd">kubectl rollout status deployment/backend -n codearena</span>
+<span class="t-ok">Waiting for deployment "backend" rollout to finish: 1 out of 2 new replicas updated...</span>
+<span class="t-ok">Waiting for deployment "backend" rollout to finish: 2 out of 2 replicas available...</span>
+<span class="t-ok">deployment "backend" successfully rolled out ✓</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">kubectl get pods -n codearena -o wide</span>
+<span class="t-comment">NAME                             READY   STATUS    RESTARTS   NODE</span>
+<span class="t-ok">backend-559f97df8f-pgcmx         1/1     Running   0          worker2</span>
+<span class="t-ok">backend-559f97df8f-znntr         1/1     Running   0          worker1</span>
+<span class="t-ok">frontend-5dcfc84f-qm67r          1/1     Running   0          worker1</span>
+<span class="t-ok">mysql-58b759bc7b-bmp2n           1/1     Running   2          worker2</span>
+<span class="t-ok">piston-7d4f89c-xk2lp             1/1     Running   0          worker2</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">kubectl auth can-i delete pods --as=system:serviceaccount:codearena:default -n codearena</span>
+<span class="t-warn">no</span>  <span class="t-comment"># RBAC least-privilege enforced</span></pre>
+  </div>
+
+  <div class="monitoring-grid fade-in">
+    <div class="mon-card">
+      <div class="mon-icon">📊</div>
+      <div class="mon-name">Grafana</div>
+      <div class="mon-desc">Custom dashboards querying CPU usage, memory pressure, pod restart counts, active alerts, and request latency via PromQL.</div>
+    </div>
+    <div class="mon-card">
+      <div class="mon-icon">🔴</div>
+      <div class="mon-name">Prometheus</div>
+      <div class="mon-desc">Installed via kube-prometheus-stack Helm chart. PrometheusRule CRDs define custom alerts evaluated every 30 seconds.</div>
+    </div>
+    <div class="mon-card">
+      <div class="mon-icon">🔔</div>
+      <div class="mon-name">AlertManager</div>
+      <div class="mon-desc">BackendPodDown fires if less than 1 replica is ready for 2 minutes. HighMemoryUsage triggers above 85% for 5 minutes.</div>
+    </div>
+    <div class="mon-card">
+      <div class="mon-icon">📝</div>
+      <div class="mon-name">Loki</div>
+      <div class="mon-desc">Centralized log aggregation from all pods via Promtail. Enables semantic log search and AI-generated stream summaries.</div>
+    </div>
+  </div>
+
+  <div class="aws-grid fade-in">
+    <div class="aws-card">
+      <div class="aws-service">AWS Lambda</div>
+      <div class="aws-title">Battle Ranker API</div>
+      <div class="aws-desc">LightGBM model packaged with FastAPI and Mangum adapter, deployed serverless on Lambda. Ranks code submissions in real time during battles with a public Function URL endpoint.</div>
+      <div class="aws-detail">
+        <div class="aws-row"><span class="aws-k">Model</span><span class="aws-v">LightGBM · 304 KB</span></div>
+        <div class="aws-row"><span class="aws-k">Runtime</span><span class="aws-v">Python 3.11</span></div>
+        <div class="aws-row"><span class="aws-k">Memory</span><span class="aws-v">256 MB</span></div>
+        <div class="aws-row"><span class="aws-k">Cold start</span><span class="aws-v">1–3 seconds</span></div>
+        <div class="aws-row"><span class="aws-k">Cost</span><span class="aws-v">1M req/month free tier</span></div>
+      </div>
+    </div>
+    <div class="aws-card">
+      <div class="aws-service">AWS EC2 t2.micro</div>
+      <div class="aws-title">Code Classifier API</div>
+      <div class="aws-desc">CodeBERT transformer running on an EC2 instance with 2 GB swap to handle the 498 MB model. Always-on process via systemd — classifies code complexity and detects programming language patterns.</div>
+      <div class="aws-detail">
+        <div class="aws-row"><span class="aws-k">Model</span><span class="aws-v">CodeBERT · 498 MB</span></div>
+        <div class="aws-row"><span class="aws-k">Framework</span><span class="aws-v">HuggingFace + Gunicorn</span></div>
+        <div class="aws-row"><span class="aws-k">RAM</span><span class="aws-v">1 GB + 2 GB swap</span></div>
+        <div class="aws-row"><span class="aws-k">Cold start</span><span class="aws-v">None (persistent)</span></div>
+        <div class="aws-row"><span class="aws-k">Cost</span><span class="aws-v">12-month free tier</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ OTHER PROJECTS ═══ -->
+<section id="projects">
+  <div class="section-header fade-in">
+    <span class="section-num">04</span>
+    <h2 class="section-h">Other<br><em>Projects</em></h2>
+  </div>
+
+  <div class="proj-grid fade-in">
+    <div class="proj-card">
+      <div class="proj-idx">01</div>
+      <div class="proj-type">Transport · Multi-platform</div>
+      <div class="proj-name">Easy Way</div>
+      <div class="proj-desc">Application improving public transport and carpooling in Tunisia — desktop admin panel, web interface, and mobile app for trip booking and management.</div>
+      <div class="proj-pills">
+        <span class="proj-pill">JavaFX</span>
+        <span class="proj-pill">Symfony</span>
+        <span class="proj-pill">FlutterFlow</span>
+        <span class="proj-pill">MySQL</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-idx">02</div>
+      <div class="proj-type">Business Intelligence · Web</div>
+      <div class="proj-name">Financial BI Tool</div>
+      <div class="proj-desc">BI platform helping experts analyze and visualize financial statements. Built as a collaboration and communication platform for finance teams at Genext, Sousse.</div>
+      <div class="proj-pills">
+        <span class="proj-pill">React</span>
+        <span class="proj-pill">Node.js</span>
+        <span class="proj-pill">MongoDB</span>
+        <span class="proj-pill">Tailwind</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-idx">03</div>
+      <div class="proj-type">Productivity · Mobile</div>
+      <div class="proj-name">My List</div>
+      <div class="proj-desc">Student productivity Android app for organizing exams, assignments, and daily tasks — clean UX designed and built from scratch.</div>
+      <div class="proj-pills">
+        <span class="proj-pill">Android Studio</span>
+        <span class="proj-pill">Java</span>
+        <span class="proj-pill">MySQL</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-idx">04</div>
+      <div class="proj-type">Internship · Switzerland</div>
+      <div class="proj-name">Donation Bin Manager</div>
+      <div class="proj-desc">Full donation bin management website built during remote internship at Swisstex — full technical development and user interface design for the US market.</div>
+      <div class="proj-pills">
+        <span class="proj-pill">React</span>
+        <span class="proj-pill">JavaScript</span>
+        <span class="proj-pill">HTML/CSS</span>
+        <span class="proj-pill">Figma</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-idx">05</div>
+      <div class="proj-type">Internship · Real Estate</div>
+      <div class="proj-name">Real Estate Web App</div>
+      <div class="proj-desc">Web application for a real estate agency — mobile-first prototype designed in Figma and full React.js frontend built at ADN Expertise, Sousse.</div>
+      <div class="proj-pills">
+        <span class="proj-pill">React.js</span>
+        <span class="proj-pill">Figma</span>
+        <span class="proj-pill">HTML</span>
+        <span class="proj-pill">CSS</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-idx">06</div>
+      <div class="proj-type">DevOps · Deployment</div>
+      <div class="proj-name">CodeArena Infrastructure</div>
+      <div class="proj-desc">Complete deployment of CodeArena on private cloud — Dockerfiles, Kubernetes manifests, GitHub Actions CI/CD, monitoring stack, security hardening, and AWS AI services.</div>
+      <div class="proj-pills">
+        <span class="proj-pill">Kubernetes</span>
+        <span class="proj-pill">Docker</span>
+        <span class="proj-pill">GitHub Actions</span>
+        <span class="proj-pill">AWS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="section-header fade-in">
+    <span class="section-num">05</span>
+    <h2 class="section-h">About &<br><em>Contact</em></h2>
+  </div>
+
+  <div class="about-grid fade-in">
+    <div class="about-col">
+      <div class="about-col-label">Experience</div>
+
+      <div class="exp-entry">
+        <div class="exp-period">Jun – Aug 2025</div>
+        <div class="exp-role">Remote Web Developer Intern</div>
+        <div class="exp-where">Swisstex · Switzerland</div>
+        <div class="exp-body">Designed and built a donation bin management platform for the US market — full stack development and UI design.</div>
+      </div>
+
+      <div class="exp-entry">
+        <div class="exp-period">Dec 2022 – May 2023</div>
+        <div class="exp-role">Frontend Developer</div>
+        <div class="exp-where">Genext · Sousse</div>
+        <div class="exp-body">Built a financial BI tool with React, Node.js, MongoDB and Tailwind CSS for expert financial statement analysis.</div>
+      </div>
+
+      <div class="exp-entry">
+        <div class="exp-period">Aug 2022</div>
+        <div class="exp-role">Web Developer Intern</div>
+        <div class="exp-where">ADN Expertise · Sousse</div>
+        <div class="exp-body">Real estate web app — mobile prototype in Figma and React.js frontend implementation.</div>
+      </div>
+
+      <div class="about-col-label" style="margin-top: 36px;">Education</div>
+
+      <div class="exp-entry">
+        <div class="exp-period">2024 – Present</div>
+        <div class="exp-role">Engineering Degree</div>
+        <div class="exp-where">ESPRIT Tunis · Cloud Computing & IT Architecture</div>
+      </div>
+
+      <div class="exp-entry">
+        <div class="exp-period">2021 – 2023</div>
+        <div class="exp-role">National Diploma</div>
+        <div class="exp-where">ISG Sousse · Business Intelligence & Computing · 16/20</div>
+      </div>
+    </div>
+
+    <div class="about-col">
+      <div class="about-col-label">Skills</div>
+
+      <div class="skill-group">
+        <div class="skill-group-label">Cloud & Infrastructure</div>
+        <div class="skill-tags">
+          <span class="skill-tag">OpenStack</span>
+          <span class="skill-tag">Kubernetes</span>
+          <span class="skill-tag">Docker</span>
+          <span class="skill-tag">Ansible</span>
+          <span class="skill-tag">AWS Lambda</span>
+          <span class="skill-tag">AWS EC2</span>
+          <span class="skill-tag">Heat</span>
+          <span class="skill-tag">Calico</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-group-label">Observability & CI/CD</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Prometheus</span>
+          <span class="skill-tag">Grafana</span>
+          <span class="skill-tag">Loki</span>
+          <span class="skill-tag">GitHub Actions</span>
+          <span class="skill-tag">SonarQube</span>
+          <span class="skill-tag">RBAC</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-group-label">Development</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Java / Spring Boot</span>
+          <span class="skill-tag">Angular</span>
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">PHP / Symfony</span>
+          <span class="skill-tag">Flutter</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">MySQL</span>
+          <span class="skill-tag">MongoDB</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-group-label">Design & Tooling</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Figma</span>
+          <span class="skill-tag">Power BI</span>
+          <span class="skill-tag">UML</span>
+          <span class="skill-tag">Agile Scrum</span>
+          <span class="skill-tag">Linux</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-col">
+      <div class="about-col-label">Get in touch</div>
+      <div class="contact-list">
+        <a class="contact-item" href="mailto:Ghofranebenhassen64@gmail.com">
+          <span class="contact-item-icon">✉</span>
+          <div class="contact-item-body">
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-val">Ghofranebenhassen64@gmail.com</div>
+          </div>
+        </a>
+        <a class="contact-item" href="https://linkedin.com/in/ghofrane-benhassen" target="_blank">
+          <span class="contact-item-icon">in</span>
+          <div class="contact-item-body">
+            <div class="contact-item-label">LinkedIn</div>
+            <div class="contact-item-val">Ghofrane Benhassen</div>
+          </div>
+        </a>
+        <a class="contact-item" href="tel:+21656107783">
+          <span class="contact-item-icon">↗</span>
+          <div class="contact-item-body">
+            <div class="contact-item-label">Phone</div>
+            <div class="contact-item-val">+216 56 107 783</div>
+          </div>
+        </a>
+        <div class="contact-item" style="cursor:default;">
+          <span class="contact-item-icon">◎</span>
+          <div class="contact-item-body">
+            <div class="contact-item-label">Location</div>
+            <div class="contact-item-val">Tunis, Ariana — Tunisia</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 40px;">
+        <div class="about-col-label">Languages</div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;">
+            <span>English</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted);">C1</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;">
+            <span>French</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted);">B2</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:12px 0;font-size:13px;">
+            <span>German</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted);">Basics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-l">Ghofrane Benhassen</div>
+  <div class="footer-r">Tunis · 2026 · Engineering Student — ESPRIT</div>
+</footer>
+
+<script>
+// Scroll reveal
+const els = document.querySelectorAll('.fade-in');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+els.forEach(el => io.observe(el));
+
+// Nav active state
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = document.querySelectorAll('section[id]');
+
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 180) cur = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--ink)' : '';
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
